@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import api from '../api/axios';
 import './Universities.css';
 
@@ -13,12 +13,26 @@ const FILTERS = [
 export default function Universities() {
   const [universities, setUniversities] = useState([]);
   const [active, setActive] = useState('all');
+  const gridRef = useRef(null);
 
   useEffect(() => {
     api.get('/universities').then((r) => setUniversities(r.data)).catch(() => {});
   }, []);
 
   const visible = active === 'all' ? universities : universities.filter((u) => u.country_code === active);
+
+  // Observe newly-rendered cards after async data loads or filter changes
+  useEffect(() => {
+    if (!gridRef.current) return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      }),
+      { threshold: 0.1 }
+    );
+    gridRef.current.querySelectorAll('.fade-in:not(.visible)').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [visible]);
 
   return (
     <section id="universities" className="universities">
@@ -39,7 +53,7 @@ export default function Universities() {
             ))}
           </div>
         </div>
-        <div className="uni-grid">
+        <div className="uni-grid" ref={gridRef}>
           {visible.map((u) => (
             <div className="uni-card fade-in" key={u.id}>
               <div className="uni-head">

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { FiCalendar, FiArrowRight } from 'react-icons/fi';
 import api from '../api/axios';
 import './Scholarships.css';
@@ -19,12 +19,26 @@ const TYPE_BADGE = {
 export default function Scholarships() {
   const [scholarships, setScholarships] = useState([]);
   const [active, setActive] = useState('all');
+  const gridRef = useRef(null);
 
   useEffect(() => {
     api.get('/scholarships').then((r) => setScholarships(r.data)).catch(() => {});
   }, []);
 
   const visible = active === 'all' ? scholarships : scholarships.filter((s) => s.type === active);
+
+  // Observe newly-rendered cards after async data loads or filter changes
+  useEffect(() => {
+    if (!gridRef.current) return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      }),
+      { threshold: 0.1 }
+    );
+    gridRef.current.querySelectorAll('.fade-in:not(.visible)').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [visible]);
 
   return (
     <section id="scholarships" className="scholarships">
@@ -45,7 +59,7 @@ export default function Scholarships() {
             ))}
           </div>
         </div>
-        <div className="cards-grid">
+        <div className="cards-grid" ref={gridRef}>
           {visible.map((s) => {
             const badge = TYPE_BADGE[s.type] || TYPE_BADGE.full;
             return (
