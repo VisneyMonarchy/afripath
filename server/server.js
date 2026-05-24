@@ -14,9 +14,16 @@ app.set('trust proxy', 1);
 // ── Security & parsing ────────────────────────────────────────────────────────
 app.use(helmet({ contentSecurityPolicy: false }));
 const ALLOWED_ORIGINS = [
+  // ── Local development ────────────────────────────────────────
   'http://localhost:3000',
   'http://localhost:5000',
-  process.env.CLIENT_URL,          // explicit override (e.g. separate frontend)
+  // ── Production — custom domain ───────────────────────────────
+  'https://afripath.net',
+  'https://www.afripath.net',
+  // ── Production — Render default URL (before custom domain) ───
+  'https://afripath.onrender.com',
+  // ── Dynamic overrides via env vars ───────────────────────────
+  process.env.CLIENT_URL,          // set in Render dashboard if needed
   process.env.RENDER_EXTERNAL_URL, // Render injects this automatically
 ].filter(Boolean);
 
