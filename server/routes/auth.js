@@ -13,31 +13,36 @@ router.post(
   '/login',
   [body('email').isEmail(), body('password').notEmpty()],
   async (req, res) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
+    try {
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
 
-    const { email, password } = req.body;
-    const user = await User.findOne({ where: { email: email.toLowerCase() } });
-    if (!user) return res.status(401).json({ message: 'Invalid credentials' });
+      const { email, password } = req.body;
+      const user = await User.findOne({ where: { email: email.toLowerCase() } });
+      if (!user) return res.status(401).json({ message: 'Invalid credentials' });
 
-    const match = await bcrypt.compare(password, user.password);
-    if (!match) return res.status(401).json({ message: 'Invalid credentials' });
+      const match = await bcrypt.compare(password, user.password);
+      if (!match) return res.status(401).json({ message: 'Invalid credentials' });
 
-    if (user.role === 'partner' && !user.is_approved) {
-      return res.status(403).json({ message: 'Your account is pending admin approval' });
+      if (user.role === 'partner' && !user.is_approved) {
+        return res.status(403).json({ message: 'Your account is pending admin approval' });
+      }
+
+      res.json({
+        token: sign(user),
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          organization: user.organization,
+          is_approved: user.is_approved,
+        },
+      });
+    } catch (err) {
+      console.error('POST /auth/login:', err.message);
+      res.status(500).json({ message: 'Login failed — please try again' });
     }
-
-    res.json({
-      token: sign(user),
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        organization: user.organization,
-        is_approved: user.is_approved,
-      },
-    });
   }
 );
 

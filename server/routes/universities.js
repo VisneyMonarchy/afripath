@@ -5,18 +5,28 @@ const { protect, adminOnly } = require('../middleware/auth');
 
 // GET /api/universities  (public)
 router.get('/', async (req, res) => {
-  const { country } = req.query;
-  const where = { is_active: true };
-  if (country && country !== 'all') where.country_code = country;
+  try {
+    const { country } = req.query;
+    const where = { is_active: true };
+    if (country && country !== 'all') where.country_code = country;
 
-  const universities = await University.findAll({ where, order: [['name', 'ASC']] });
-  res.json(universities);
+    const universities = await University.findAll({ where, order: [['name', 'ASC']] });
+    res.json(universities);
+  } catch (err) {
+    console.error('GET /universities:', err.message);
+    res.status(500).json({ message: 'Failed to load universities' });
+  }
 });
 
 // GET /api/universities/all  (admin)
 router.get('/all', protect, adminOnly, async (req, res) => {
-  const universities = await University.findAll({ order: [['name', 'ASC']] });
-  res.json(universities);
+  try {
+    const universities = await University.findAll({ order: [['name', 'ASC']] });
+    res.json(universities);
+  } catch (err) {
+    console.error('GET /universities/all:', err.message);
+    res.status(500).json({ message: 'Failed to load universities' });
+  }
 });
 
 const validate = [

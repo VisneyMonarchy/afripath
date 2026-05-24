@@ -6,26 +6,36 @@ const { protect, adminOnly, partnerOrAdmin } = require('../middleware/auth');
 
 // GET /api/scholarships  (public)
 router.get('/', async (req, res) => {
-  const { type, search } = req.query;
-  const where = { is_active: true };
-  if (type && type !== 'all') where.type = type;
-  if (search) where.name = { [Op.iLike]: `%${search}%` };
+  try {
+    const { type, search } = req.query;
+    const where = { is_active: true };
+    if (type && type !== 'all') where.type = type;
+    if (search) where.name = { [Op.iLike]: `%${search}%` };
 
-  const scholarships = await Scholarship.findAll({
-    where,
-    include: [{ model: User, as: 'author', attributes: ['name', 'organization'] }],
-    order: [['created_at', 'DESC']],
-  });
-  res.json(scholarships);
+    const scholarships = await Scholarship.findAll({
+      where,
+      include: [{ model: User, as: 'author', attributes: ['name', 'organization'] }],
+      order: [['created_at', 'DESC']],
+    });
+    res.json(scholarships);
+  } catch (err) {
+    console.error('GET /scholarships:', err.message);
+    res.status(500).json({ message: 'Failed to load scholarships' });
+  }
 });
 
 // GET /api/scholarships/all  (admin — includes inactive)
 router.get('/all', protect, adminOnly, async (req, res) => {
-  const scholarships = await Scholarship.findAll({
-    include: [{ model: User, as: 'author', attributes: ['name', 'organization'] }],
-    order: [['created_at', 'DESC']],
-  });
-  res.json(scholarships);
+  try {
+    const scholarships = await Scholarship.findAll({
+      include: [{ model: User, as: 'author', attributes: ['name', 'organization'] }],
+      order: [['created_at', 'DESC']],
+    });
+    res.json(scholarships);
+  } catch (err) {
+    console.error('GET /scholarships/all:', err.message);
+    res.status(500).json({ message: 'Failed to load scholarships' });
+  }
 });
 
 const validateScholarship = [
