@@ -46,35 +46,50 @@ const validateScholarship = [
 
 // POST /api/scholarships  (admin or approved partner)
 router.post('/', protect, partnerOrAdmin, validateScholarship, async (req, res) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
-
-  const scholarship = await Scholarship.create({
-    ...req.body,
-    created_by: req.user.id,
-    is_active: req.user.role === 'admin',
-  });
-  res.status(201).json(scholarship);
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
+    const { id, createdAt, updatedAt, created_at, updated_at, author, ...safe } = req.body;
+    const scholarship = await Scholarship.create({
+      ...safe,
+      created_by: req.user.id,
+      is_active: req.user.role === 'admin',
+    });
+    res.status(201).json(scholarship);
+  } catch (err) {
+    console.error('POST /scholarships:', err.message);
+    res.status(500).json({ message: 'Failed to create scholarship' });
+  }
 });
 
 // PUT /api/scholarships/:id
 router.put('/:id', protect, partnerOrAdmin, async (req, res) => {
-  const scholarship = await Scholarship.findByPk(req.params.id);
-  if (!scholarship) return res.status(404).json({ message: 'Not found' });
-
-  if (req.user.role !== 'admin' && scholarship.created_by !== req.user.id) {
-    return res.status(403).json({ message: 'Not authorised' });
+  try {
+    const scholarship = await Scholarship.findByPk(req.params.id);
+    if (!scholarship) return res.status(404).json({ message: 'Not found' });
+    if (req.user.role !== 'admin' && scholarship.created_by !== req.user.id) {
+      return res.status(403).json({ message: 'Not authorised' });
+    }
+    const { id, createdAt, updatedAt, created_at, updated_at, author, ...safe } = req.body;
+    await scholarship.update(safe);
+    res.json(scholarship);
+  } catch (err) {
+    console.error('PUT /scholarships/:id:', err.message);
+    res.status(500).json({ message: 'Failed to update scholarship' });
   }
-  await scholarship.update(req.body);
-  res.json(scholarship);
 });
 
 // DELETE /api/scholarships/:id
 router.delete('/:id', protect, adminOnly, async (req, res) => {
-  const scholarship = await Scholarship.findByPk(req.params.id);
-  if (!scholarship) return res.status(404).json({ message: 'Not found' });
-  await scholarship.destroy();
-  res.json({ message: 'Deleted' });
+  try {
+    const scholarship = await Scholarship.findByPk(req.params.id);
+    if (!scholarship) return res.status(404).json({ message: 'Not found' });
+    await scholarship.destroy();
+    res.json({ message: 'Deleted' });
+  } catch (err) {
+    console.error('DELETE /scholarships/:id:', err.message);
+    res.status(500).json({ message: 'Failed to delete scholarship' });
+  }
 });
 
 module.exports = router;

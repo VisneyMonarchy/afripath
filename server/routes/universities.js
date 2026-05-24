@@ -36,26 +36,43 @@ const validate = [
 
 // POST /api/universities
 router.post('/', protect, adminOnly, validate, async (req, res) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
-  const university = await University.create(req.body);
-  res.status(201).json(university);
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
+    const { id, createdAt, updatedAt, created_at, updated_at, ...safe } = req.body;
+    const university = await University.create({ ...safe, is_active: true });
+    res.status(201).json(university);
+  } catch (err) {
+    console.error('POST /universities:', err.message);
+    res.status(500).json({ message: 'Failed to create university' });
+  }
 });
 
 // PUT /api/universities/:id
 router.put('/:id', protect, adminOnly, async (req, res) => {
-  const university = await University.findByPk(req.params.id);
-  if (!university) return res.status(404).json({ message: 'Not found' });
-  await university.update(req.body);
-  res.json(university);
+  try {
+    const university = await University.findByPk(req.params.id);
+    if (!university) return res.status(404).json({ message: 'Not found' });
+    const { id, createdAt, updatedAt, created_at, updated_at, ...safe } = req.body;
+    await university.update(safe);
+    res.json(university);
+  } catch (err) {
+    console.error('PUT /universities/:id:', err.message);
+    res.status(500).json({ message: 'Failed to update university' });
+  }
 });
 
 // DELETE /api/universities/:id
 router.delete('/:id', protect, adminOnly, async (req, res) => {
-  const university = await University.findByPk(req.params.id);
-  if (!university) return res.status(404).json({ message: 'Not found' });
-  await university.destroy();
-  res.json({ message: 'Deleted' });
+  try {
+    const university = await University.findByPk(req.params.id);
+    if (!university) return res.status(404).json({ message: 'Not found' });
+    await university.destroy();
+    res.json({ message: 'Deleted' });
+  } catch (err) {
+    console.error('DELETE /universities/:id:', err.message);
+    res.status(500).json({ message: 'Failed to delete university' });
+  }
 });
 
 module.exports = router;
