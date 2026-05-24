@@ -23,7 +23,10 @@ const ALLOWED_ORIGINS = [
 app.use(cors({
   origin: (origin, cb) => {
     // allow same-origin requests (no Origin header) and any allowed origin
-    if (!origin || ALLOWED_ORIGINS.includes(origin)) return cb(null, true);
+    // normalise trailing slash before comparing (CRA proxy sends http://localhost:5000/)
+    const normalized = origin ? origin.replace(/\/$/, '') : origin;
+    if (!normalized || ALLOWED_ORIGINS.map(o => o.replace(/\/$/, '')).includes(normalized))
+      return cb(null, true);
     cb(new Error(`CORS: origin ${origin} not allowed`));
   },
   credentials: true,
