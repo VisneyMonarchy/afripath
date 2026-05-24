@@ -1,0 +1,21 @@
+{
+  "name": "afripath",
+  "version": "1.0.0",
+  "description": "AfriPath — Scholarship & Mentorship Hub for African Students",
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev":         "concurrently -n \"SERVER,CLIENT\" -c \"bgGreen.bold,bgBlue.bold\" \"npm run server\" \"npm run client\"",
+    "server":      "cd server && npm run dev",
+    "client":      "cd client && npm start",
+    "build":       "npm install --prefix client && npm run build --prefix client",
+    "start":       "node server/server.js",
+    "install-all": "npm install && npm install --prefix client && npm install --prefix server",
+    "seed":        "node server/seeders/seed.js"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

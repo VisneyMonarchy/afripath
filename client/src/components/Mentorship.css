@@ -1,0 +1,59 @@
+.mentorship { padding: 100px 0; background: var(--cream-dark); }
+.mentorship-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+
+.steps { display: flex; flex-direction: column; gap: 24px; margin-top: 40px; }
+.step { display: flex; gap: 20px; align-items: flex-start; }
+.step-n {
+  width: 44px; height: 44px; background: var(--deep); color: var(--gold-light);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 700; flex-shrink: 0;
+}
+.step h4 { font-weight: 600; color: var(--deep); margin-bottom: 4px; font-size: .95rem; }
+.step p { font-size: .87rem; color: var(--text-mid); line-height: 1.65; }
+
+.form-wrap {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 20px; overflow: hidden; box-shadow: var(--shadow);
+}
+.form-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+.ftab2 {
+  padding: 18px; text-align: center; font-size: .9rem; font-weight: 600;
+  color: var(--text-light); cursor: pointer; transition: all .2s;
+  background: var(--cream-dark); border: none; border-bottom: 2px solid transparent;
+  font-family: 'DM Sans', sans-serif;
+}
+.ftab2.active { background: var(--white); color: var(--deep); border-bottom: 2px solid var(--gold); }
+
+.form-body { padding: 32px; }
+.form-tit { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 600; color: var(--deep); margin-bottom: 6px; }
+.form-sub { font-size: .85rem; color: var(--text-mid); margin-bottom: 28px; }
+
+.fgroup { margin-bottom: 18px; }
+.fgroup label {
+  display: block; font-size: .82rem; font-weight: 600; color: var(--text-mid);
+  margin-bottom: 6px; text-transform: uppercase; letter-spacing: .05em;
+}
+.fgroup input, .fgroup select, .fgroup textarea {
+  width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 8px;
+  font-family: 'DM Sans', sans-serif; font-size: .9rem; color: var(--text);
+  background: var(--cream); transition: border-color .2s; outline: none;
+}
+.fgroup input:focus, .fgroup select:focus, .fgroup textarea:focus { border-color: var(--gold); }
+.fgroup textarea { resize: vertical; min-height: 80px; }
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.fsub {
+  width: 100%; padding: 14px; background: var(--deep); color: var(--white);
+  border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif;
+  font-size: .95rem; font-weight: 600; cursor: pointer; transition: all .25s; margin-top: 8px;
+}
+.fsub:hover:not(:disabled) { background: var(--gold); transform: translateY(-2px); }
+.fsub:disabled { opacity: .6; cursor: not-allowed; }
+
+.success-msg { text-align: center; padding: 60px 32px; }
+.sicon { color: var(--light); margin-bottom: 16px; display: flex; justify-content: center; }
+.success-msg h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; color: var(--deep); margin-bottom: 10px; }
+.success-msg p { color: var(--text-mid); font-size: .95rem; }
+
+@media (max-width: 900px) { .mentorship-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .frow { grid-template-columns: 1fr; } }

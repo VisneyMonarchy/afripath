@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: afripath
+    runtime: node
+    plan: free
+    buildCommand: npm run install-all && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/scholarships
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: afripath-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true          # Render auto-generates a secure value
+      - key: PORT
+        value: 10000                 # Render's default port
+      - key: DATABASE_SSL
+        value: true                  # Render Postgres requires SSL
+      - key: EMAIL_FROM
+        value: info@afripath.net
+      - key: SMTP_HOST
+        sync: false                  # fill in the Render dashboard after deploy
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false                  # set before first deploy — used by the seed
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: Richard
+
+databases:
+  - name: afripath-db
+    plan: free
+    databaseName: afripath
+    user: afripath

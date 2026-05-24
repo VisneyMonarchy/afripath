@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: afripath_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: afripath
+      POSTGRES_PASSWORD: afripath_local
+      POSTGRES_DB: afripath
+    ports:
+      - "5433:5432"
+    volumes:
+      - afripath_pgdata:/var/lib/postgresql/data
+
+volumes:
+  afripath_pgdata:

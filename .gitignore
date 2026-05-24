@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.local
+client/build/
+client/.env.local
+*.log
+.DS_Store
+Thumbs.db
+*.zip
+.claude/

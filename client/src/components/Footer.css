@@ -1,0 +1,29 @@
+footer { background: #071a10; color: var(--white); padding: 64px 0 32px; }
+
+.foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+.foot-logo {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: white; margin-bottom: 16px;
+}
+.foot-logo span { color: var(--gold); }
+.foot-brand p { font-size: .88rem; color: rgba(255,255,255,.5); line-height: 1.7; max-width: 280px; }
+
+.foot-social { display: flex; gap: 14px; margin-top: 20px; }
+.foot-social a {
+  color: rgba(255,255,255,.4); font-size: 1.1rem; transition: color .2s;
+  display: flex; align-items: center;
+}
+.foot-social a:hover { color: var(--gold); }
+
+.foot-col h4 { font-size: .8rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+.foot-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.foot-col a { font-size: .87rem; color: rgba(255,255,255,.5); transition: color .2s; }
+.foot-col a:hover { color: var(--white); }
+
+.foot-bottom {
+  padding-top: 24px; border-top: 1px solid rgba(255,255,255,.08);
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+}
+.foot-bottom p { font-size: .82rem; color: rgba(255,255,255,.35); }
+
+@media (max-width: 900px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .foot-grid { grid-template-columns: 1fr; } }
