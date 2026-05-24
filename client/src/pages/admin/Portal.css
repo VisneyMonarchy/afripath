@@ -14,17 +14,17 @@
 .sidebar {
   width: 248px;
   background: var(--deep);
-  display: flex;
-  flex-direction: column;
   flex-shrink: 0;
   position: sticky;
   top: 0;
   height: 100vh;
-  overflow: hidden; /* no scroll on whole sidebar — only nav scrolls */
+  /* CSS Grid: brand (natural) | nav (fills space) | footer (natural) */
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
 }
 
 .sidebar-brand {
-  flex-shrink: 0; /* never compress the logo area */
   padding: 28px 24px 22px;
   border-bottom: 1px solid rgba(255,255,255,.07);
 }
@@ -49,10 +49,8 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  flex: 1;
-  min-height: 0; /* critical: allows flex child to shrink + scroll */
   padding: 16px 12px;
-  overflow-y: auto;
+  overflow-y: auto; /* only nav scrolls if items overflow */
 }
 
 .snav-item {
@@ -125,28 +123,11 @@
 }
 
 /* ── Main area ───────────────────────────────────────────────── */
-.portal-main { flex: 1; overflow-x: hidden; display: flex; flex-direction: column; }
-
-.portal-topbar {
-  background: var(--white);
-  border-bottom: 1px solid var(--border);
-  padding: 0 40px;
-  height: 58px;
-  display: flex;
-  align-items: center;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  flex-shrink: 0;
+.portal-main {
+  flex: 1;
+  overflow-x: hidden;
+  padding: 36px 40px;
 }
-.portal-topbar-breadcrumb {
-  font-size: .8rem;
-  color: var(--text-light);
-  letter-spacing: .02em;
-}
-.portal-topbar-breadcrumb span { color: var(--text-mid); font-weight: 500; }
-
-.portal-content { padding: 36px 40px; flex: 1; }
 
 /* ── Page header ─────────────────────────────────────────────── */
 .page-header { margin-bottom: 32px; }

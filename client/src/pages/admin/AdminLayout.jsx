@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   FiGrid, FiAward, FiBookOpen, FiUsers, FiUserCheck,
   FiMail, FiBriefcase, FiLogOut, FiExternalLink,
@@ -8,25 +8,18 @@ import toast from 'react-hot-toast';
 import './Portal.css';
 
 const NAV = [
-  { to: '/admin',              icon: <FiGrid />,      label: 'Dashboard',     end: true },
-  { to: '/admin/scholarships', icon: <FiAward />,     label: 'Scholarships'  },
-  { to: '/admin/universities', icon: <FiBookOpen />,  label: 'Universities'  },
-  { to: '/admin/opportunities',icon: <FiBriefcase />, label: 'Opportunities' },
-  { to: '/admin/partners',     icon: <FiUsers />,     label: 'Partners'      },
-  { to: '/admin/mentorship',   icon: <FiUserCheck />, label: 'Mentorship'    },
-  { to: '/admin/newsletter',   icon: <FiMail />,      label: 'Newsletter'    },
+  { to: '/admin',               icon: <FiGrid />,      label: 'Dashboard',     end: true },
+  { to: '/admin/scholarships',  icon: <FiAward />,     label: 'Scholarships'  },
+  { to: '/admin/universities',  icon: <FiBookOpen />,  label: 'Universities'  },
+  { to: '/admin/opportunities', icon: <FiBriefcase />, label: 'Opportunities' },
+  { to: '/admin/partners',      icon: <FiUsers />,     label: 'Partners'      },
+  { to: '/admin/mentorship',    icon: <FiUserCheck />, label: 'Mentorship'    },
+  { to: '/admin/newsletter',    icon: <FiMail />,      label: 'Newsletter'    },
 ];
-
-function useBreadcrumb() {
-  const { pathname } = useLocation();
-  const match = NAV.find(n => n.end ? pathname === n.to : pathname.startsWith(n.to));
-  return match ? match.label : 'Admin';
-}
 
 export default function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const section = useBreadcrumb();
 
   const handleLogout = () => {
     logout();
@@ -41,6 +34,7 @@ export default function AdminLayout() {
 
       {/* ── Sidebar ──────────────────────────────────────────── */}
       <aside className="sidebar">
+
         <div className="sidebar-brand">
           <div className="sidebar-logo">Afri<span>Path</span></div>
           <div className="sidebar-role">Admin Panel</div>
@@ -71,18 +65,12 @@ export default function AdminLayout() {
             <div className="sidebar-user-name">{user?.name}</div>
           </div>
         </div>
+
       </aside>
 
-      {/* ── Main ─────────────────────────────────────────────── */}
+      {/* ── Main content ─────────────────────────────────────── */}
       <main className="portal-main">
-        <div className="portal-topbar">
-          <span className="portal-topbar-breadcrumb">
-            Admin Panel &rsaquo; <span>{section}</span>
-          </span>
-        </div>
-        <div className="portal-content">
-          <Outlet />
-        </div>
+        <Outlet />
       </main>
 
     </div>
