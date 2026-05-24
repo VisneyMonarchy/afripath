@@ -69,28 +69,28 @@ echo   OK  Docker found.
 echo.
 echo  [4/6] Starting PostgreSQL database...
 docker ps >nul 2>&1
-if %ERRORLEVEL% neq 0 (
-    echo   --  Docker engine not running. Starting Docker Desktop...
-    start "" "C:\Program Files\Docker\Docker\Docker Desktop.exe"
-    echo   --  Waiting for Docker to be ready (up to 90 seconds)...
-    set /a _waited=0
-    :wait_docker
-    timeout /t 5 /nobreak >nul
-    set /a _waited+=5
-    docker ps >nul 2>&1
-    if %ERRORLEVEL% neq 0 (
-        if !_waited! lss 90 (
-            echo       ...!_waited!s
-            goto wait_docker
-        )
-        echo.
-        echo  ERROR: Docker did not start in time.
-        echo  Please open Docker Desktop manually, wait for it to say
-        echo  "Docker Desktop is running", then re-run this script.
-        echo.
-        pause & exit /b 1
-    )
-)
+if %ERRORLEVEL% equ 0 goto docker_ready
+
+echo   --  Docker engine not running. Starting Docker Desktop...
+start "" "C:\Program Files\Docker\Docker\Docker Desktop.exe"
+echo   --  Waiting for Docker to be ready (up to 90 seconds)...
+set /a _waited=0
+
+:wait_docker
+timeout /t 5 /nobreak >nul
+set /a _waited+=5
+echo       ...!_waited!s
+docker ps >nul 2>&1
+if %ERRORLEVEL% equ 0 goto docker_ready
+if !_waited! lss 90 goto wait_docker
+echo.
+echo  ERROR: Docker did not start in time.
+echo  Please open Docker Desktop manually, wait for it to say
+echo  "Docker Desktop is running", then re-run this script.
+echo.
+pause & exit /b 1
+
+:docker_ready
 echo   OK  Docker engine is running.
 
 docker compose up -d >nul 2>&1
