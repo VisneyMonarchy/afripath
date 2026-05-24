@@ -18,13 +18,14 @@
   position: sticky;
   top: 0;
   height: 100vh;
-  /* CSS Grid: brand (natural) | nav (fills space) | footer (natural) */
-  display: grid;
-  grid-template-rows: auto 1fr auto;
+  /* Flex column: brand fixed → nav fills + scrolls → footer fixed */
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
 .sidebar-brand {
+  flex: 0 0 auto;   /* never grow, never shrink */
   padding: 28px 24px 22px;
   border-bottom: 1px solid rgba(255,255,255,.07);
 }
@@ -46,11 +47,13 @@
 }
 
 .sidebar-nav {
+  flex: 1 1 0;      /* grow to fill all remaining height */
+  min-height: 0;    /* CRITICAL: allows flex child to shrink + scroll */
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 16px 12px;
-  overflow-y: auto; /* only nav scrolls if items overflow */
+  overflow-y: auto;
 }
 
 .snav-item {
@@ -83,9 +86,9 @@
 }
 .snav-item.active svg { opacity: 1; }
 
-/* Sidebar footer */
+/* Sidebar footer — always pinned to the bottom */
 .sidebar-footer {
-  flex-shrink: 0; /* never compress the footer */
+  flex: 0 0 auto;   /* never grow, never shrink */
   padding: 10px 12px 18px;
   border-top: 1px solid rgba(255,255,255,.07);
 }
@@ -369,8 +372,11 @@ tbody tr:hover { background: #fafaf7; }
 }
 @media (max-width: 640px) {
   .portal-shell    { flex-direction: column; }
-  .sidebar         { width: 100%; height: auto; position: relative; min-height: unset; }
-  .sidebar-nav     { overflow-y: visible; min-height: unset; }
+  /* On mobile the sidebar is full-width and height is its content */
+  .sidebar         { width: 100%; height: auto; max-height: none; position: relative;
+                     overflow: visible; }
+  .sidebar-nav     { flex: 0 0 auto; min-height: unset; overflow-y: visible; }
+  .sidebar-footer  { flex: 0 0 auto; }
   .sidebar-brand   { padding: 16px 20px; }
   .mform-row       { grid-template-columns: 1fr; }
   .stats-grid      { grid-template-columns: repeat(2, 1fr); }
