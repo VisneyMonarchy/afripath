@@ -5,7 +5,8 @@ const { sequelize, User, Scholarship, University } = require('../models');
 
 const run = async () => {
   await sequelize.authenticate();
-  await sequelize.sync({ alter: true });
+  // In production never alter existing columns — just create missing tables
+  await sequelize.sync({ alter: process.env.NODE_ENV !== 'production' });
   console.log('DB synced');
 
   // Admin user

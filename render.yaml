@@ -3,8 +3,10 @@ services:
     name: afripath
     runtime: node
     plan: free
+    # 1. Install all deps  2. Build React into client/build  (Express serves it in prod)
     buildCommand: npm run install-all && npm run build
-    startCommand: npm start
+    # Seed DB (idempotent – findOrCreate), then start Express which serves API + React build
+    startCommand: node server/seeders/seed.js && node server/server.js
     healthCheckPath: /api/scholarships
     envVars:
       - key: NODE_ENV
@@ -14,27 +16,29 @@ services:
           name: afripath-db
           property: connectionString
       - key: JWT_SECRET
-        generateValue: true          # Render auto-generates a secure value
+        generateValue: true
       - key: PORT
-        value: 10000                 # Render's default port
+        value: 10000
       - key: DATABASE_SSL
-        value: true                  # Render Postgres requires SSL
+        value: "true"
+      # ── Admin account (created by seed on first deploy) ───────────────────────
+      - key: ADMIN_EMAIL
+        sync: false          # Set this in the Render dashboard → afripath service → Environment
+      - key: ADMIN_PASSWORD
+        sync: false          # Set this in the Render dashboard → afripath service → Environment
+      - key: ADMIN_NAME
+        value: Richard
+      # ── Email / SMTP (optional — fill in Render dashboard when ready) ─────────
       - key: EMAIL_FROM
         value: info@afripath.net
       - key: SMTP_HOST
-        sync: false                  # fill in the Render dashboard after deploy
+        sync: false
       - key: SMTP_PORT
-        value: 587
+        value: "587"
       - key: SMTP_USER
         sync: false
       - key: SMTP_PASS
         sync: false
-      - key: ADMIN_EMAIL
-        sync: false                  # set before first deploy — used by the seed
-      - key: ADMIN_PASSWORD
-        sync: false
-      - key: ADMIN_NAME
-        value: Richard
 
 databases:
   - name: afripath-db
